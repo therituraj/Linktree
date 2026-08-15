@@ -20,7 +20,7 @@ export default function Navbar() {
             <Zap className="h-4 w-4 text-void" strokeWidth={2.5} fill="currentColor" />
           </span>
           <span className="font-display text-lg font-bold tracking-tight text-mist">
-            beam
+            linktree
           </span>
         </Link>
 
@@ -46,7 +46,7 @@ export default function Navbar() {
             Sign in
           </NavLink>
           <NavLink to="/signup" className="btn-primary px-5! py-2.5! text-sm!">
-            Claim your beam
+            Claim your linktree
           </NavLink>
         </div>
 
@@ -80,7 +80,7 @@ export default function Navbar() {
                 Sign in
               </NavLink>
               <NavLink to="/signup" onClick={() => setOpen(false)} className="btn-primary">
-                Claim your beam
+                Claim your linktree
               </NavLink>
             </div>
           </div>

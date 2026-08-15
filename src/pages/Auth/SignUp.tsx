@@ -14,12 +14,12 @@ export default function SignUp() {
 
       <div className="flex items-center justify-center px-6 py-16 md:order-1">
         <div className="w-full max-w-sm">
-          <span className="eyebrow">create your beam</span>
+          <span className="eyebrow">create your linktree</span>
           <h1 className="mt-2 font-display text-3xl font-bold text-mist">
             Let's set up your page.
           </h1>
           <p className="mt-2 text-sm text-mist-dim">
-            Already have a beam?{" "}
+            Already have a linktree?{" "}
             <Link to="/signin" className="text-cyan hover:underline">
               Sign In
             </Link>
@@ -28,12 +28,12 @@ export default function SignUp() {
           <form className="mt-8 flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-mist-dim">
-                Your beam handle
+                Your linktree handle
               </label>
               <div className="flex items-center rounded-xl border border-white/10 bg-white/4 pl-4 focus-within:border-cyan/50">
                 <User className="h-4 w-4 text-mist-dim" />
                 <span className="pl-2 font-mono text-sm text-mist-dim">
-                  beam.to/
+                  linktree.to/
                 </span>
                 <input
                   value={handle}
@@ -44,7 +44,7 @@ export default function SignUp() {
               </div>
               {cleanHandle && (
                 <p className="mt-1.5 flex items-center gap-1 font-mono text-xs text-cyan">
-                  <Check className="h-3 w-3" /> beam.to/{cleanHandle} is yours
+                  <Check className="h-3 w-3" /> linktree.to/{cleanHandle} is yours
                 </p>
               )}
             </div>
@@ -98,7 +98,7 @@ export default function SignUp() {
             </label>
 
             <button type="submit" disabled={!agreed} className="btn-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-40">
-              Create my beam
+              Create my linktree
             </button>
           </form>
         </div>

@@ -21,7 +21,7 @@ const features = [
   {
     icon: Paintbrush,
     title: "Make it look like you",
-    body: "Pick a spectrum, a layout, a font — your beam should feel like your page, not a template.",
+    body: "Pick a spectrum, a layout, a font — your linktree should feel like your page, not a template.",
     accent: "text-pink",
   },
   {
@@ -45,7 +45,7 @@ const features = [
 ];
 
 const stats = [
-  { value: "2.4M+", label: "beams claimed" },
+  { value: "2.4M+", label: "linktrees claimed" },
   { value: "180K", label: "clicks routed / day" },
   { value: "4.9/5", label: "creator rating" },
 ];
@@ -66,7 +66,7 @@ export default function LandingPage() {
               One link.
               <br />
               <span className="bg-spectrum-linear bg-clip-text text-transparent">
-                Every beam
+                Every linktree
               </span>{" "}
               of you.
             </h1>
@@ -81,7 +81,7 @@ export default function LandingPage() {
               onSubmit={(e) => e.preventDefault()}
             >
               <div className="flex flex-1 items-center rounded-xl border border-white/10 bg-white/4 pl-4 focus-within:border-cyan/50">
-                <span className="font-mono text-sm text-mist-dim">beam.to/</span>
+                <span className="font-mono text-sm text-mist-dim">linktree.to/</span>
                 <input
                   value={handle}
                   onChange={(e) => setHandle(e.target.value)}
@@ -152,7 +152,7 @@ export default function LandingPage() {
 
       <section id="features" className="mx-auto max-w-6xl px-6 py-20">
         <div className="max-w-lg">
-          <span className="eyebrow">what beam gives you</span>
+          <span className="eyebrow">what linktree gives you</span>
           <h2 className="mt-3 font-display text-3xl font-bold text-mist md:text-4xl">
             A page that keeps up with everything you drop.
           </h2>
@@ -183,11 +183,11 @@ export default function LandingPage() {
               Your links deserve better than a caption.
             </h2>
             <p className="max-w-sm text-sm text-mist-dim">
-              Set up your beam in under two minutes — no design skills
+              Set up your linktree in under two minutes — no design skills
               needed.
             </p>
             <Link to="/signup" className="btn-primary">
-              Claim your beam <ArrowRight className="h-4 w-4" />
+              Claim your linktree <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

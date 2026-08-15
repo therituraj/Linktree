@@ -39,7 +39,7 @@ export default function Footer() {
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-spectrum-linear">
                 <Zap className="h-4 w-4 text-void" strokeWidth={2.5} fill="currentColor" />
               </span>
-              <span className="font-display text-lg font-bold text-mist">beam</span>
+              <span className="font-display text-lg font-bold text-mist">linktree</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm text-mist-dim">
               One link. Every side of you. Built for creators who have more
@@ -81,7 +81,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/6 pt-6 text-xs text-mist-dim md:flex-row">
-          <p className="font-mono">© {new Date().getFullYear()} beam.to — all rights reserved</p>
+          <p className="font-mono">© {new Date().getFullYear()} linktree.to — all rights reserved</p>
           <p className="font-mono">made for people with more than one link to share</p>
         </div>
       </div>

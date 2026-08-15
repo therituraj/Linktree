@@ -54,7 +54,7 @@ export default function Dashboard() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-spectrum-linear">
             <Zap className="h-4 w-4 text-void" strokeWidth={2.5} fill="currentColor" />
           </span>
-          <span className="font-display text-lg font-bold text-mist">beam</span>
+          <span className="font-display text-lg font-bold text-mist">linktree</span>
         </Link>
 
         <nav className="mt-10 flex flex-col gap-1">
@@ -95,7 +95,7 @@ export default function Dashboard() {
               Your links
             </h1>
             <p className="mt-0.5 font-mono text-xs text-mist-dim">
-              beam.to/jaytee
+              linktree.to/jaytee
             </p>
           </div>
           <div className="flex items-center gap-3">

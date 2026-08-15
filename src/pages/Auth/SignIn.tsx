@@ -18,7 +18,7 @@ export default function SignIn() {
             Welcome back to the page that carries everything you make.
           </h2>
           <p className="mt-4 text-sm text-mist-dim">
-            "I moved from five different bio links to one beam. My click
+            "I moved from five different bio links to one linktree. My click
             rate doubled in a week."
           </p>
           <p className="mt-2 font-mono text-xs text-mist-dim">
@@ -36,7 +36,7 @@ export default function SignIn() {
           <p className="mt-2 text-sm text-mist-dim">
             New here?{" "}
             <Link to="/signup" className="text-cyan hover:underline">
-              Claim your beam
+              Claim your linktree
             </Link>
           </p>
 
