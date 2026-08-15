@@ -3,7 +3,7 @@ import LandingPage from './pages/LandingPage/LandingPage';
 import SignIn from './pages/Auth/SignIn';
 import SignUp from './pages/Auth/SignUp';
 import Dashboard from './pages/Dashboard/Dashboard';
-import Layout from './components/Layout';
+import Layout from './Layouts/Layout';
 
 
 const App = () => {
