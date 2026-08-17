@@ -12,7 +12,6 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
 
 const previewLinks = [
   { label: "New single — out now", icon: Music2, hue: "from-violet to-pink" },
@@ -57,6 +56,7 @@ const stats = [
 export default function LandingPage() {
   const [handle, setHandle] = useState("");
   const pageRef = useRef(null);
+  gsap.registerPlugin(ScrollTrigger);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -287,22 +287,30 @@ export default function LandingPage() {
          * --------------------------------
          */
         document.querySelectorAll(".stat-number").forEach((el) => {
-          const target = Number(el?.dataset?.value);
+          const target = parseFloat(el.getAttribute("data-value"));
+
+          if (Number.isNaN(target)) {
+            console.warn("Missing or invalid data-value:", el);
+            return;
+          }
 
           const counter = { value: 0 };
 
           gsap.to(counter, {
             value: target,
             duration: 1.8,
+            delay: 2,
             ease: "power2.out",
+
             scrollTrigger: {
               trigger: el,
               start: "top 90%",
               once: true,
             },
+
             onUpdate: () => {
               el.textContent = counter.value.toFixed(
-                target % 1 !== 0 ? 1 : 0
+                Number.isInteger(target) ? 0 : 1
               );
             },
           });
@@ -327,7 +335,7 @@ export default function LandingPage() {
 
         gsap.from(".cta-content > *", {
           y: 30,
-          opacity: 0,
+          opacity: 1,
           stagger: 0.12,
           duration: 0.7,
           ease: "power3.out",
