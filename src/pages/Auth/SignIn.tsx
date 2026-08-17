@@ -83,7 +83,7 @@ export default function SignIn() {
             ".signin-submit",
             {
               y: 15,
-              opacity: 0,
+              opacity:0,
               scale: 0.97,
               duration: 0.5,
             },
@@ -104,8 +104,7 @@ export default function SignIn() {
               opacity: 0,
               stagger: 0.1,
               duration: 0.45,
-            },
-            "-=0.2"
+            }
           );
 
         /*

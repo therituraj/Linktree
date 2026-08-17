@@ -111,8 +111,7 @@ export default function SignUp() {
               opacity: 0,
               scale: 0.97,
               duration: 0.5,
-            },
-            "-=0.1"
+            }
           );
 
         /*
