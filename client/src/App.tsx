@@ -5,7 +5,9 @@ import SignUp from './pages/Auth/SignUp';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Layout from './Layouts/Layout';
 import { Toaster } from 'react-hot-toast';
-
+import Admin from "./pages/Admin/Admin"
+import LinkPages from './pages/LinkPages/LinkPages';
+import Profile from './pages/Dashboard/Profile';
 
 const App = () => {
   return (
@@ -19,6 +21,9 @@ const App = () => {
           <Route path="signup" element={<SignUp />} />
         </Route>
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="/:username" element={<LinkPages />} />
+        <Route path="admin" element={<Admin />} />
       </Routes>
 
     </BrowserRouter>

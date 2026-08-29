@@ -41,6 +41,7 @@ const initialLinks = [
 
 export default function Dashboard() {
   const [links, setLinks] = useState(initialLinks);
+  const username = localStorage.getItem('username')
 
   const navigate = useNavigate();
 
@@ -126,17 +127,20 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href="#"
+            <Link
+              to={`/${username}`}
+              target="_blank"
               className="btn-ghost hidden py-2! text-xs! sm:inline-flex"
             >
               View page <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            </Link>
+            <Link to={"/profile"}>
             <div className="h-9 w-9 rounded-full bg-spectrum-linear p-2!">
               <div className="flex h-full w-full items-center justify-center rounded-full bg-ink font-display text-xs font-bold text-mist">
                 JT
               </div>
             </div>
+            </Link>
           </div>
         </header>
 

@@ -1,15 +1,16 @@
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-
+from pprint import pprint
 from database import Base, engine, get_db
-from models import User
+from models import User,Link,Note
 from schemas import SignUpRequest, SignInRequest
 from auth import (
     hash_password,
     verify_password,
     create_access_token,
 )
+from dependencies import get_current_user,get_current_user_optional
 
 
 # Create database tables
@@ -58,6 +59,20 @@ def signup(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered",
         )
+    
+    existing_username = (
+        db.query(User)
+        .filter(User.username == user_data.username)
+        .first()
+    )
+
+    if existing_username:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already taken.",
+        )
+
+
 
     # Hash password
     password_hash = hash_password(
@@ -66,6 +81,7 @@ def signup(
 
     # Create user
     new_user = User(
+        username=user_data.username,
         email=user_data.email,
         password_hash=password_hash,
     )
@@ -127,16 +143,15 @@ def signin(
         )
 
     # Create JWT
-    access_token = create_access_token({
-        "sub": str(user.id),
-        "email": user.email,
-    })
+    access_token = create_access_token(
+        user.id
+    )
 
     return {
         "message": "Login successful",
         "user": {
             "id": user.id,
-            "email": user.email,
+            "username": user.username,
         },
         "access_token": access_token,
         "token_type": "bearer",
@@ -149,12 +164,99 @@ def user(
     # Find all users
     users = db.query(User).all()
 
+    for user in users:
+        pprint({
+            column.name: getattr(user, column.name)
+            for column in User.__table__.columns
+        })
+
     return {
         "users": [
             {
                 "id": user.id,
+                "username": user.username,
                 "email": user.email,
             }
             for user in users
         ]
+    }
+
+
+@app.get("/api/profile/{username}")
+def get_profile(
+    username: str,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_current_user_optional),
+):
+    # Find profile owner
+    profile_user = (
+        db.query(User)
+        .filter(User.username == username)
+        .first()
+    )
+
+    if not profile_user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    # Is the person viewing this page the owner?
+    is_owner = (
+        current_user is not None
+        and current_user.id == profile_user.id
+    )
+
+    # Public content for everyone
+    links_query = (
+        db.query(Link)
+        .filter(Link.user_id == profile_user.id)
+    )
+
+    notes_query = (
+        db.query(Note)
+        .filter(Note.user_id == profile_user.id)
+    )
+
+    # If owner is NOT viewing their own profile,
+    # only return public content.
+    if not is_owner:
+        links_query = links_query.filter(Link.is_public == True)
+        notes_query = notes_query.filter(Note.is_public == True)
+
+    links = links_query.all()
+    notes = notes_query.all()
+
+    return {
+        "id": profile_user.id,
+        "username": profile_user.username,
+        "links": [
+            {
+                "id": link.id,
+                "title": link.title,
+                "url": link.url,
+                "is_public": link.is_public,
+            }
+            for link in links
+        ],
+        "notes": [
+            {
+                "id": note.id,
+                "title": note.title,
+                "content": note.content,
+                "is_public": note.is_public,
+            }
+            for note in notes
+        ],
+    }
+
+
+@app.get("/api/me")
+def get_me(
+    current_user: User = Depends(get_current_user),
+):
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email,
     }

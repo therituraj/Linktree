@@ -4,7 +4,7 @@ from pydantic import BaseModel, EmailStr
 class SignUpRequest(BaseModel):
     email: EmailStr
     password: str
-    handle: str
+    username: str
 
 
 class SignInRequest(BaseModel):

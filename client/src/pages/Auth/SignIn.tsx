@@ -5,7 +5,6 @@ import gsap from "gsap";
 import api from "../../api/AxiosInstance";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-import { z } from "zod";
 import { signInSchema } from "../../schemas/authSchema";
 
 
@@ -79,6 +78,10 @@ export default function SignIn() {
       localStorage.setItem(
         "access_token",
         result.data.access_token
+      );
+      localStorage.setItem(
+        "username",
+        result.data.user.username
       );
 
       // -----------------------------
