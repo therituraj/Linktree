@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link,useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import {
   Zap,
   Link2,
@@ -15,6 +16,7 @@ import {
   ShoppingBag,
   Trash2,
   ExternalLink,
+  LogOut,
 } from "lucide-react";
 
 const nav = [
@@ -39,6 +41,23 @@ const initialLinks = [
 
 export default function Dashboard() {
   const [links, setLinks] = useState(initialLinks);
+  const username = localStorage.getItem('username')
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      navigate("/signin", { replace: true });
+    }
+  }, [navigate]);
+
+  const logout = () => {
+    localStorage.removeItem("access_token");
+    navigate("/signin", { replace: true });
+  };
+
 
   const toggleLink = (id: number) =>
     setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, active: !l.active } : l)));
@@ -71,6 +90,15 @@ export default function Dashboard() {
               {item.label}
             </button>
           ))}
+
+          <button
+              className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors 
+                text-mist-dim hover:bg-white/3 hover:text-mist`}
+                onClick={logout}
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
         </nav>
 
         <div className="mt-auto glass rounded-2xl p-4">
@@ -99,17 +127,20 @@ export default function Dashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <a
-              href="#"
+            <Link
+              to={`/${username}`}
+              target="_blank"
               className="btn-ghost hidden py-2! text-xs! sm:inline-flex"
             >
               View page <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            </Link>
+            <Link to={"/profile"}>
             <div className="h-9 w-9 rounded-full bg-spectrum-linear p-2!">
               <div className="flex h-full w-full items-center justify-center rounded-full bg-ink font-display text-xs font-bold text-mist">
                 JT
               </div>
             </div>
+            </Link>
           </div>
         </header>
 

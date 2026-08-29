@@ -10,16 +10,58 @@ import {
   Check,
 } from "lucide-react";
 import gsap from "gsap";
+import api from "../../api/AxiosInstance";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { signUpSchema } from "../../schemas/authSchema";
 
 export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
-  const [handle, setHandle] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const [username, setUsername] = useState("");
   const [agreed, setAgreed] = useState(false);
 
   const pageRef = useRef(null);
   const previousHandle = useRef("");
+  const navigate = useNavigate()
 
-  const cleanHandle = handle
+  const signup = async() => {
+
+    const validation = signUpSchema.safeParse({
+      username,
+      email,
+      password,
+    });
+
+    if (!validation.success) {
+      const firstError =
+        validation.error.issues[0]?.message;
+
+      toast.error(firstError || "Please check your form");
+
+      return;
+    }
+    try{
+      const result = await api.post("/signup",{email,password,username})
+      console.log(result.data)
+      toast.success("Account created successfully. ")
+      navigate('/signin')
+    }catch (error: any) {
+      console.error(error);
+
+      const message =
+        error.response?.data?.detail ||
+        "Something went wrong. Please try again.";
+
+      toast.error(message);
+
+    }
+  }
+
+
+  const cleanHandle = username
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9_]/g, "");
@@ -218,7 +260,10 @@ export default function SignUp() {
          * --------------------------------
          */
         const submitButton = document.querySelector(".signup-submit");
-
+         gsap.to(submitButton,{
+          opacity:1,
+          delay:3,
+        })
         if (submitButton) {
           submitButton.addEventListener("mouseenter", () => {
             if (submitButton.disabled) return;
@@ -348,8 +393,8 @@ export default function SignUp() {
                 </span>
 
                 <input
-                  value={handle}
-                  onChange={(e) => setHandle(e.target.value)}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   placeholder="yourname"
                   className="signup-input w-full bg-transparent py-3 pr-3 font-mono text-sm text-mist outline-none placeholder:text-mist-dim/50"
                 />
@@ -377,6 +422,8 @@ export default function SignUp() {
                   type="email"
                   required
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="signup-input input-field pl-10"
                 />
               </div>
@@ -396,6 +443,9 @@ export default function SignUp() {
                   type={showPassword ? "text" : "password"}
                   required
                   placeholder="At least 8 characters"
+
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="signup-input input-field pl-10 pr-10"
                 />
 
@@ -436,6 +486,7 @@ export default function SignUp() {
             <button
               type="submit"
               disabled={!agreed}
+              onClick={signup}
               className="signup-submit btn-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-40"
             >
               Create my linktree
