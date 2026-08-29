@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from pprint import pprint
 from database import Base, engine, get_db
 from models import User,Link,Note
-from schemas import SignUpRequest, SignInRequest
+from schemas import SignUpRequest, SignInRequest,LinkCreate,NoteCreate
 from auth import (
     hash_password,
     verify_password,
@@ -259,4 +259,71 @@ def get_me(
         "id": current_user.id,
         "username": current_user.username,
         "email": current_user.email,
+    }
+
+@app.get("/api/links")
+def get_links(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    print("links:")
+    links = db.query(Link).filter(Link.user_id == current_user.id).all()
+    print(links)
+    return links
+
+
+@app.post("/api/links")
+def create_link(
+    link_data: LinkCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    link = Link(
+        title=link_data.title,
+        url=link_data.url,
+        is_public=link_data.is_public,
+        user_id=current_user.id,
+    )
+
+    db.add(link)
+    db.commit()
+    db.refresh(link)
+
+    return {
+        "message": "Link created successfully",
+        "link": link,
+    }
+
+
+@app.get("/api/notes")
+def get_notes(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    print("notes:")
+    notes = db.query(Note).filter(Link.user_id == current_user.id).all()
+    print(notes)
+    return notes
+
+
+@app.post("/api/notes")
+def create_note(
+    note_data: NoteCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    note = Note(
+        title=note_data.title,
+        content=note_data.content,
+        is_public=note_data.is_public,
+        user_id=current_user.id,
+    )
+
+    db.add(note)
+    db.commit()
+    db.refresh(note)
+
+    return {
+        "message": "Note created successfully",
+        "note": note,
     }
