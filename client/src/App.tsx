@@ -4,12 +4,14 @@ import SignIn from './pages/Auth/SignIn';
 import SignUp from './pages/Auth/SignUp';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Layout from './Layouts/Layout';
+import { Toaster } from 'react-hot-toast';
 
 
 const App = () => {
   return (
     <>
     <BrowserRouter>
+      <Toaster/>
       <Routes >
         <Route path="/" element={<Layout />}>
           <Route path="" element={<LandingPage />} />

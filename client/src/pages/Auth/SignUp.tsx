@@ -10,14 +10,25 @@ import {
   Check,
 } from "lucide-react";
 import gsap from "gsap";
+import api from "../../api/AxiosInstance";
 
 export default function SignUp() {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
   const [handle, setHandle] = useState("");
   const [agreed, setAgreed] = useState(false);
 
   const pageRef = useRef(null);
   const previousHandle = useRef("");
+
+  const signup = async() => {
+    console.log({email,password,handle,agreed})
+    const result = await api.post("/signup",{email,password,handle})
+    console.log("signup result",result.data)
+  }
+
 
   const cleanHandle = handle
     .trim()
@@ -218,7 +229,10 @@ export default function SignUp() {
          * --------------------------------
          */
         const submitButton = document.querySelector(".signup-submit");
-
+         gsap.to(submitButton,{
+          opacity:1,
+          delay:3,
+        })
         if (submitButton) {
           submitButton.addEventListener("mouseenter", () => {
             if (submitButton.disabled) return;
@@ -377,6 +391,8 @@ export default function SignUp() {
                   type="email"
                   required
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="signup-input input-field pl-10"
                 />
               </div>
@@ -396,6 +412,9 @@ export default function SignUp() {
                   type={showPassword ? "text" : "password"}
                   required
                   placeholder="At least 8 characters"
+
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="signup-input input-field pl-10 pr-10"
                 />
 
@@ -436,6 +455,7 @@ export default function SignUp() {
             <button
               type="submit"
               disabled={!agreed}
+              onClick={signup}
               className="signup-submit btn-primary mt-2 w-full disabled:cursor-not-allowed disabled:opacity-40"
             >
               Create my linktree

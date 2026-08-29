@@ -2,10 +2,111 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, Zap, Mail, Lock } from "lucide-react";
 import gsap from "gsap";
+import api from "../../api/AxiosInstance";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { z } from "zod";
+import { signInSchema } from "../../schemas/authSchema";
+
 
 export default function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const pageRef = useRef(null);
+
+  const navigate = useNavigate()
+  const [email,setEmail] = useState("")
+  const [password,setPassword] = useState("")
+
+
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+
+    if (token) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [navigate]);
+
+  // const login = async () =>{
+  //   try {
+  //     const result = await api.post("/signin",{email,password})
+  //     console.log(result.data)
+      
+  //   } catch (error) {
+  //     toast.error(error)
+  //     console.log({email,password})
+  //   }
+    
+  // }
+
+
+  const login = async () => {
+    // -----------------------------
+    // Validate form with Zod
+    // -----------------------------
+
+    const validation = signInSchema.safeParse({
+      email,
+      password,
+    });
+
+    if (!validation.success) {
+      const firstError =
+        validation.error.issues[0]?.message;
+
+      toast.error(firstError || "Please check your form");
+
+      return;
+    }
+
+    try {
+      // setLoading(true);
+
+      // -----------------------------
+      // API request
+      // -----------------------------
+
+      const result = await api.post("/signin", {
+        email,
+        password,
+      });
+
+      console.log(result.data);
+
+      // -----------------------------
+      // Save JWT
+      // -----------------------------
+
+      localStorage.setItem(
+        "access_token",
+        result.data.access_token
+      );
+
+      // -----------------------------
+      // Success toast
+      // -----------------------------
+
+      toast.success("Login successful!");
+
+      // -----------------------------
+      // Redirect
+      // -----------------------------
+
+      navigate("/dashboard");
+
+    } catch (error: any) {
+      console.error(error);
+
+      const message =
+        error.response?.data?.detail ||
+        "Something went wrong. Please try again.";
+
+      toast.error(message);
+
+    } finally {
+      // setLoading(false);
+    }
+  };
+
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -195,7 +296,10 @@ export default function SignIn() {
          * --------------------------------
          */
         const submitButton = document.querySelector(".signin-submit");
-
+        gsap.to(submitButton,{
+          opacity:1,
+          delay:3,
+        })
         if (submitButton) {
           submitButton.addEventListener("mouseenter", () => {
             gsap.to(submitButton, {
@@ -307,6 +411,8 @@ export default function SignIn() {
                   type="email"
                   required
                   placeholder="you@example.com"
+                  value={email}
+                  onChange={(e)=>setEmail(e.target.value)}
                   className="signin-input input-field pl-10"
                 />
               </div>
@@ -335,6 +441,8 @@ export default function SignIn() {
                   type={showPassword ? "text" : "password"}
                   required
                   placeholder="••••••••"
+                  value={password}
+                  onChange={(e)=>setPassword(e.target.value)}
                   className="signin-input input-field pl-10 pr-10"
                 />
 
@@ -359,6 +467,7 @@ export default function SignIn() {
 
             <button
               type="submit"
+              onClick={login}
               className="signin-submit btn-primary mt-2 w-full"
             >
               Log in
