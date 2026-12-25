@@ -1,0 +1,15 @@
+# Only what the image needs. Secrets must never get in.
+.git
+**/.env
+**/.env.*
+**/.secret_key
+**/*.db
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.md
+!server/README.md
+server/uploads
+server/tests

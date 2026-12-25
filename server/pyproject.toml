@@ -1,15 +1,28 @@
 [project]
 name = "server"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "API for the Linktree clone"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.1",
+    "boto3>=1.45.8",
+    "fastapi-cloud-cli>=0.29.3",
     "fastapi[standard]>=0.141.1",
-    "jose>=1.0.0",
-    "jwt>=1.4.0",
+    "psycopg[binary]>=3.3.11",
     "pwdlib[argon2]>=0.3.1",
     "pydantic[email]>=2.13.5",
+    "python-dotenv>=1.2.3",
     "python-jose[cryptography]>=3.5.0",
     "sqlalchemy>=2.0.52",
 ]
+
+[dependency-groups]
+dev = [
+    "moto[s3,server]>=5.2.7",
+    "pytest>=8.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

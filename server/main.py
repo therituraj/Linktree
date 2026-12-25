@@ -1,262 +1,112 @@
-from fastapi import FastAPI, Depends, HTTPException, status
+from contextlib import asynccontextmanager
+from html import escape
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session
-from pprint import pprint
-from database import Base, engine, get_db
-from models import User,Link,Note
-from schemas import SignUpRequest, SignInRequest
-from auth import (
-    hash_password,
-    verify_password,
-    create_access_token,
-)
-from dependencies import get_current_user,get_current_user_optional
+
+from config import CLIENT_DIST, CORS_ORIGINS, ON_VERCEL
+from database import get_db, require_current_schema
+from routers import account, admin, auth, content, public
+from services import find_by_username
 
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # On Vercel the build migrates (vercel_build.py). Checking here too would take down the
+    # previous version while the next one deploys, and break rolling back.
+    if not ON_VERCEL:
+        require_current_schema()
+    yield
 
 
-app = FastAPI()
+app = FastAPI(title="Linktree API", lifespan=lifespan)
 
-
-# CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
+    allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
+    max_age=86400,
 )
 
 
-@app.get("/")
-def home():
-    return {
-        "msg": "FastAPI server is running"
-    }
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
-# -------------------------
-# SIGN UP
-# -------------------------
+@app.exception_handler(RequestValidationError)
+async def readable_validation_errors(_request: Request, error: RequestValidationError):
+    """Return one sentence the UI can show, plus the messages by field."""
+    fields = {}
+    for item in error.errors():
+        name = next((str(p) for p in reversed(item["loc"]) if isinstance(p, str)), "body")
+        fields.setdefault(name, item["msg"].removeprefix("Value error, "))
+    name, message = next(iter(fields.items()))
+    if not message.endswith("."):
+        message = f"{name.replace('_', ' ').capitalize()}: {message[0].lower()}{message[1:]}."
+    return JSONResponse({"detail": message, "fields": fields}, status_code=422)
 
-@app.post("/api/signup")
-def signup(
-    user_data: SignUpRequest,
-    db: Session = Depends(get_db),
-):
-    print(user_data)
-    # Check if user already exists
-    existing_user = (
-        db.query(User)
-        .filter(User.email == user_data.email)
-        .first()
+
+@app.exception_handler(DataError)
+async def unstorable_value(_request: Request, _error: DataError):
+    """Postgres refuses NUL characters in text and ids beyond the integer range."""
+    return JSONResponse({"detail": "That contains a value that can't be stored."}, 400)
+
+
+for module in (auth, account, content, public, admin):
+    app.include_router(module.router)
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+# --- Built client (production). In development Vite serves the client instead. ---
+
+
+def page_head(db: Session, path: str) -> str:
+    """Title and description for link previews, which don't run JavaScript."""
+    user = find_by_username(db, path) if path and "/" not in path else None
+    if user is None or user.is_suspended or not user.is_published:
+        return ""
+    title = escape(user.display_name or f"@{user.username}")
+    description = escape(user.bio or f"Links and notes from @{user.username}")
+    return (
+        f"<title>{title}</title>"
+        f'<meta name="description" content="{description}">'
+        f'<meta property="og:title" content="{title}">'
+        f'<meta property="og:description" content="{description}">'
     )
 
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered",
-        )
-    
-    existing_username = (
-        db.query(User)
-        .filter(User.username == user_data.username)
-        .first()
-    )
 
-    if existing_username:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Username already taken.",
-        )
+@app.get("/{path:path}", include_in_schema=False)
+def client(path: str, db: Session = Depends(get_db)):
+    index = CLIENT_DIST / "index.html"
+    if path.startswith("api/"):
+        raise HTTPException(404, "Not found.")
+    if not index.is_file():
+        if not ON_VERCEL:
+            raise HTTPException(404, "Not found.")
+        # There the client is hosted separately, and only link previews come here.
+        head = page_head(db, path) or "<title>Linktree: links and notes on one page</title>"
+        return HTMLResponse(f'<!doctype html><html lang="en"><head>{head}</head></html>')
 
+    file = (CLIENT_DIST / path).resolve()
+    if path and file.is_file() and file.is_relative_to(CLIENT_DIST.resolve()):
+        return FileResponse(file)
 
-
-    # Hash password
-    password_hash = hash_password(
-        user_data.password
-    )
-
-    # Create user
-    new_user = User(
-        username=user_data.username,
-        email=user_data.email,
-        password_hash=password_hash,
-    )
-
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-
-    # Create JWT
-    access_token = create_access_token({
-        "sub": str(new_user.id),
-        "email": new_user.email,
-    })
-
-    return {
-        "message": "Account created successfully",
-        "user": {
-            "id": new_user.id,
-            "email": new_user.email,
-        },
-        "access_token": access_token,
-        "token_type": "bearer",
-    }
-
-
-# -------------------------
-# SIGN IN
-# -------------------------
-
-@app.post("/api/signin")
-def signin(
-    user_data: SignInRequest,
-    db: Session = Depends(get_db),
-):
-    # Find user
-    print(user_data)
-    user = (
-        db.query(User)
-        .filter(User.email == user_data.email)
-        .first()
-    )
-
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-        )
-
-    # Verify password
-    password_valid = verify_password(
-        user_data.password,
-        user.password_hash,
-    )
-
-    if not password_valid:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-        )
-
-    # Create JWT
-    access_token = create_access_token(
-        user.id
-    )
-
-    return {
-        "message": "Login successful",
-        "user": {
-            "id": user.id,
-            "username": user.username,
-        },
-        "access_token": access_token,
-        "token_type": "bearer",
-    }
-
-@app.get("/api/user")
-def user(
-    db: Session = Depends(get_db),
-):
-    # Find all users
-    users = db.query(User).all()
-
-    for user in users:
-        pprint({
-            column.name: getattr(user, column.name)
-            for column in User.__table__.columns
-        })
-
-    return {
-        "users": [
-            {
-                "id": user.id,
-                "username": user.username,
-                "email": user.email,
-            }
-            for user in users
-        ]
-    }
-
-
-@app.get("/api/profile/{username}")
-def get_profile(
-    username: str,
-    db: Session = Depends(get_db),
-    current_user: User | None = Depends(get_current_user_optional),
-):
-    # Find profile owner
-    profile_user = (
-        db.query(User)
-        .filter(User.username == username)
-        .first()
-    )
-
-    if not profile_user:
-        raise HTTPException(
-            status_code=404,
-            detail="User not found"
-        )
-
-    # Is the person viewing this page the owner?
-    is_owner = (
-        current_user is not None
-        and current_user.id == profile_user.id
-    )
-
-    # Public content for everyone
-    links_query = (
-        db.query(Link)
-        .filter(Link.user_id == profile_user.id)
-    )
-
-    notes_query = (
-        db.query(Note)
-        .filter(Note.user_id == profile_user.id)
-    )
-
-    # If owner is NOT viewing their own profile,
-    # only return public content.
-    if not is_owner:
-        links_query = links_query.filter(Link.is_public == True)
-        notes_query = notes_query.filter(Note.is_public == True)
-
-    links = links_query.all()
-    notes = notes_query.all()
-
-    return {
-        "id": profile_user.id,
-        "username": profile_user.username,
-        "links": [
-            {
-                "id": link.id,
-                "title": link.title,
-                "url": link.url,
-                "is_public": link.is_public,
-            }
-            for link in links
-        ],
-        "notes": [
-            {
-                "id": note.id,
-                "title": note.title,
-                "content": note.content,
-                "is_public": note.is_public,
-            }
-            for note in notes
-        ],
-    }
-
-
-@app.get("/api/me")
-def get_me(
-    current_user: User = Depends(get_current_user),
-):
-    return {
-        "id": current_user.id,
-        "username": current_user.username,
-        "email": current_user.email,
-    }
+    html = index.read_text()
+    head = page_head(db, path)
+    if head:
+        before, _, rest = html.partition("<title>")
+        html = before + head + rest.partition("</title>")[2]
+    return HTMLResponse(html, headers={"Cache-Control": "no-cache"})

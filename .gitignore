@@ -361,3 +361,12 @@ not Next.js
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Linktree server: local data and secrets
+# Old SQLite files and pictures, from before the move to Neon
+server/*.db
+server/.secret_key
+server/uploads/
+
+# Vercel CLI
+.vercel

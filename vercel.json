@@ -1,0 +1,51 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "client": {
+      "root": "client/",
+      "framework": "vite",
+      "installCommand": "npm ci",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
+    },
+    "server": {
+      "root": "server/",
+      "framework": "fastapi",
+      "entrypoint": "main:app",
+      "buildCommand": "python vercel_build.py",
+      "functions": {
+        "main.py": {
+          "maxDuration": 60,
+          "regions": ["sin1"],
+          "excludeFiles": "{tests/**,.pytest_cache/**,scripts/**,uploads/**,**/*.db,.env,.env.*,.secret_key}"
+        }
+      }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "server" } },
+    {
+      "source": "/:username([A-Za-z0-9_-]+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|Pinterestbot|redditbot|SkypeUriPreview).*"
+        }
+      ],
+      "destination": { "service": "server" }
+    },
+    { "source": "/(.*)", "destination": { "service": "client" } }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
