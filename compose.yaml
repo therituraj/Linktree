@@ -1,0 +1,11 @@
+# docker compose up -d --build
+services:
+  app:
+    build: .
+    image: linktree
+    env_file: server/.env
+    environment:
+      PORT: "8000"
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    restart: unless-stopped

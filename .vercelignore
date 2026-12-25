@@ -1,0 +1,12 @@
+# Never upload secrets, local data or build leftovers with `vercel deploy`.
+.env
+.env.*
+.secret_key
+*.db
+node_modules
+dist
+.venv
+__pycache__
+.pytest_cache
+server/uploads
+server/tests
